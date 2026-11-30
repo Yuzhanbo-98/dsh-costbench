@@ -1,0 +1,6 @@
+url: https://github.com/Yuzhanbo-98/dsh-costbench/tree/main/plugin
+name: Yuzhanbo-98/dsh-costbench#plugin
+category: usage
+description:
+  en: 'Measured leaderboard of token-saving DSH plugins: /costbench shows how much each one changed real cost against default dsh on 28 fixed tasks (448 runs, 95% intervals), /costbench check reads your profile, and /costbench apply installs the cheapest at the exact version that was measured. Data ships with the plugin; no model call and no network except the install you confirm.'
+  zh: '省 token 插件的实测排行：/costbench 显示每个插件在 28 个固定任务（448 次运行，带 95% 区间）上相对默认 dsh 的真实花费变化，/costbench check 检查当前配置，/costbench apply 按实测时的版本一键安装最省钱的那个。数据随插件附带，不调模型，除了你确认的安装之外不联网。'

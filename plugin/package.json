@@ -1,0 +1,28 @@
+{
+  "name": "dsh-costbench",
+  "version": "0.1.0",
+  "description": "Which token-saving DeepSeek Harness plugins actually save money? Shows a measured leaderboard (real runs, fixed tasks, 95% intervals) inside dsh, checks your profile, and installs the cheapest setup with one command.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./data/leaderboard.json": "./data/leaderboard.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "cordis.patch.yml", "data/leaderboard.json", "locale/*.json", "icon.svg", "README.md", "README.zh.md"],
+  "icon": "./icon.svg",
+  "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "token", "cost", "benchmark", "leaderboard"],
+  "engines": { "dsh": ">=0.2.0" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yuzhanbo-98/dsh-costbench.git",
+    "directory": "plugin"
+  },
+  "homepage": "https://github.com/Yuzhanbo-98/dsh-costbench#readme",
+  "scripts": { "test": "node test/run.mjs" },
+  "publishConfig": { "access": "public" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}

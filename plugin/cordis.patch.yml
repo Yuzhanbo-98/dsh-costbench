@@ -1,0 +1,6 @@
+# dsh-costbench: one row. Referenced by package name so it resolves from the profile's node_modules.
+# Options (set in your own cordis.patch.yml): language: zh | en, exposeTool: true (adds an agent tool)
+- insert:
+    - id: costbench
+      name: dsh-costbench
+      config: {}

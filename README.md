@@ -13,7 +13,7 @@ dsh-costbench runs the same fixed task set in `dsh --profile headless --json` un
 | [dsh-readprune](https://github.com/songrui111/dsh-readprune) 0.6.0 | 112/112 | **−9%** | +4% | **−22%** (−34% to −7%) |
 | default dsh | 112/112 | — | — | — |
 | [dsh-context-compression-improved](https://github.com/drscrewdriver/dsh-context-compression-improved) 0.15.9 | 112/112 | +8% | +6% | +9% (−4% to +26%) |
-| [@lightcheng/dsh-strata](https://github.com/light-cheng/dsh-strata) 0.5.1 | 110/112 (2 unverified) | +9% | +4% | +14% (−3% to +35%) |
+| [@lightcheng/dsh-strata](https://github.com/light-cheng/dsh-strata) 0.5.1 | 110/112 (2 unverified) | +9% | +4% | +14% (−3% to +34%) |
 
 What this says:
 
@@ -27,6 +27,18 @@ Notes on the numbers:
 - **Grader fix.** The first pass marked 5 runs wrong; all had the right answer with decoration (`4.95 EUR`, `/orders (374 ms average)`). The answer parser now tolerates units and notes; `bench/regrade.py` re-graded the 3 text-only cases, and the 2 strata cart-session runs (which also check code) are counted as unverified. Raw and re-graded results are both in `bench/results/`.
 - **Cost scale.** Summed step usage at the price table in `run.py` gives ¥7.92, but DeepSeek billed ¥5.58 (balance 21.15 → 15.57), a steady 0.70 ratio across the run. The table overstates absolute prices; relative comparisons are unaffected. No setup shows hidden spending beyond its step usage.
 - **Small sample.** 4 repeats per task; per-task step counts vary a lot (sd is about as large as the mean across tasks). Treat differences under ~10% as noise.
+
+## The dsh plugin
+
+[`plugin/`](plugin/) is a dsh plugin that brings these results into DeepSeek Harness:
+
+- `/costbench` shows the leaderboard, `/costbench check` reads your profile, and `/costbench apply --yes` installs the cheapest setup at the exact version measured (`dsh-readprune@0.6.0` today).
+- Commands never call the model. The data is `plugin/data/leaderboard.json`, generated from the results by `bench/export_leaderboard.py`.
+- Tested in an isolated dsh 0.2.2-rc.5 install: all four commands run in the web app, and `apply --yes` installed a package byte-identical to the reviewed readprune tarball (same sha512).
+
+![/costbench in the dsh web app](docs/plugin-screenshot.png)
+
+Listing it on awesome-dsh-plugin: the entry is ready in `docs/submission/`. It needs this repository to be public with the `dsh-plugin` topic, and the package published to npm so the in-app Discover index picks it up.
 
 ## Run the prototype
 
@@ -68,7 +80,8 @@ python3 report.py results/run.jsonl
 1. Task set: 20-30 realistic tasks with automatic checks.
 2. Repeated runs, mean and spread, cost in CNY with DeepSeek peak/off-peak prices.
 3. Third-party token-saver plugins, each source-reviewed before it is installed in an isolated `DSH_HOME`.
-4. Leaderboard + a dsh plugin that shows results and applies the best setup.
+4. ~~Leaderboard + a dsh plugin that shows results and applies the best setup.~~ Done: `plugin/`.
+5. Longer sessions (200k+ tokens) to test compression plugins where they are meant to help.
 
 ## License
 

@@ -1,0 +1,124 @@
+{
+  "date": "2026-11-30",
+  "dsh": "0.2.2-rc.5",
+  "model": "deepseek-flash",
+  "tasks": 28,
+  "single_turn_tasks": 24,
+  "session_tasks": 4,
+  "repeats": 4,
+  "runs": 448,
+  "billed_cny": 5.58,
+  "source": "https://github.com/Yuzhanbo-98/dsh-costbench",
+  "entries": [
+    {
+      "variant": "readprune",
+      "label": "dsh-readprune",
+      "install": {
+        "package": "dsh-readprune",
+        "version": "0.6.0",
+        "url": "https://github.com/songrui111/dsh-readprune"
+      },
+      "passed": 112,
+      "runs": 112,
+      "unverified": 0,
+      "mean_cost_cny": 0.0158,
+      "all": {
+        "change": -0.089,
+        "ci95": [
+          -0.172,
+          0.003
+        ]
+      },
+      "single": {
+        "change": 0.043,
+        "ci95": [
+          -0.058,
+          0.157
+        ]
+      },
+      "sessions": {
+        "change": -0.216,
+        "ci95": [
+          -0.335,
+          -0.071
+        ]
+      }
+    },
+    {
+      "variant": "baseline",
+      "label": "default dsh",
+      "passed": 112,
+      "runs": 112,
+      "unverified": 0,
+      "mean_cost_cny": 0.01734
+    },
+    {
+      "variant": "cci",
+      "label": "dsh-context-compression-improved",
+      "install": {
+        "package": "dsh-context-compression-improved",
+        "version": "0.15.9",
+        "url": "https://github.com/drscrewdriver/dsh-context-compression-improved"
+      },
+      "passed": 112,
+      "runs": 112,
+      "unverified": 0,
+      "mean_cost_cny": 0.01865,
+      "all": {
+        "change": 0.075,
+        "ci95": [
+          -0.015,
+          0.176
+        ]
+      },
+      "single": {
+        "change": 0.057,
+        "ci95": [
+          -0.053,
+          0.18
+        ]
+      },
+      "sessions": {
+        "change": 0.094,
+        "ci95": [
+          -0.042,
+          0.259
+        ]
+      }
+    },
+    {
+      "variant": "strata",
+      "label": "@lightcheng/dsh-strata",
+      "install": {
+        "package": "@lightcheng/dsh-strata",
+        "version": "0.5.1",
+        "url": "https://github.com/light-cheng/dsh-strata"
+      },
+      "passed": 110,
+      "runs": 112,
+      "unverified": 2,
+      "mean_cost_cny": 0.01894,
+      "all": {
+        "change": 0.092,
+        "ci95": [
+          -0.006,
+          0.203
+        ]
+      },
+      "single": {
+        "change": 0.044,
+        "ci95": [
+          -0.041,
+          0.139
+        ]
+      },
+      "sessions": {
+        "change": 0.138,
+        "ci95": [
+          -0.033,
+          0.344
+        ]
+      }
+    }
+  ]
+}

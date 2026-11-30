@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "CostBench",
+    "description": "Measured leaderboard of token-saving plugins. /costbench shows it, /costbench apply installs the cheapest."
+  }
+}
