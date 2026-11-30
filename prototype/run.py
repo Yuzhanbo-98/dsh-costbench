@@ -4,10 +4,12 @@ TASK="How many lines in app.log have level ERROR, and how many of those say 'pay
 EXPECT=None
 env=dict(os.environ,DSH_HOME='/tmp/claude-0/dshhome',DEEPSEEK_API_KEY='sk-dummy',PATH='/tmp/claude-0/node/node-v24.22.3-linux-x64/bin:'+os.environ['PATH'])
 rows=[]
+HOMES={'readprune':'/tmp/claude-0/dshhome-readprune','strata':'/tmp/claude-0/dshhome-strata'}
 for v in sys.argv[1:]:
+    env['DSH_HOME']=HOMES.get(v,'/tmp/claude-0/dshhome'); patch=f'{B}/variants/{v}.yml' if os.path.exists(f'{B}/variants/{v}.yml') else f'{B}/variants/baseline.yml'
     ws=f'{B}/run-{v}'; shutil.rmtree(ws,ignore_errors=True); shutil.copytree(f'{B}/ws-task',ws)
     t=time.time()
-    p=subprocess.run([DSH,'--profile','headless','--patch',f'{B}/variants/{v}.yml','--json',TASK],cwd=ws,env=env,capture_output=True,text=True,timeout=600)
+    p=subprocess.run([DSH,'--profile','headless','--patch',patch,'--json',TASK],cwd=ws,env=env,capture_output=True,text=True,timeout=600)
     u=dict(inp=0,out=0,cr=0,steps=0); final=''
     for line in p.stdout.splitlines():
         try:e=json.loads(line)

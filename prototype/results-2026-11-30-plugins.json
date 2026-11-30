@@ -1,0 +1,29 @@
+[
+ {
+  "variant": "baseline",
+  "secs": 14,
+  "final": "errors=63 timeouts=25",
+  "inp": 1621,
+  "out": 595,
+  "cr": 36992,
+  "steps": 6
+ },
+ {
+  "variant": "readprune",
+  "secs": 11,
+  "final": "All ERROR lines are in the `msg=` field and only appear with",
+  "inp": 7276,
+  "out": 507,
+  "cr": 26240,
+  "steps": 5
+ },
+ {
+  "variant": "strata",
+  "secs": 10,
+  "final": "errors=63 timeouts=25",
+  "inp": 7713,
+  "out": 480,
+  "cr": 21632,
+  "steps": 4
+ }
+]
