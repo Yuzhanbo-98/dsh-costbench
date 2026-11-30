@@ -4,27 +4,29 @@ Which DeepSeek Harness (dsh) token-saving plugins and settings actually cut cost
 
 dsh-costbench runs the same fixed task set in `dsh --profile headless --json` under different plugin setups (one `--patch` overlay per setup), repeats each run, and reports tokens, cache hits, estimated cost and task success side by side.
 
-## Status
+## Results (2026-11-30, dsh 0.2.2-rc.5, deepseek-flash)
 
-Prototype (2026-11-30). Verified end to end on dsh 0.2.2-rc.5 with the DeepSeek API:
+448 runs: 28 tasks × 4 setups × 4 repeats, all at off-peak price. Billed by DeepSeek: **¥5.58** in total.
 
-- headless runs emit per-step `inputTokens`, `outputTokens` and `cacheReadTokens`;
-- a variant is a small patch file, e.g. disabling the built-in tool-result pruner:
-
-  ```yaml
-  - id: tool-result-pruner
-    disabled: true
-  ```
-
-First 3-variant run (one log-counting task, all three answered correctly):
-
-| Variant | Steps | Input | Output | Cache read |
+| Setup | Success | Cost per task vs default | Single-turn tasks | 5-turn sessions (95% CI) |
 | --- | --- | --- | --- | --- |
-| baseline | 4 | 3,220 | 397 | 28,288 |
-| no-pruner | 6 | 1,666 | 592 | 37,248 |
-| pruner-aggressive | 5 | 1,490 | 630 | 31,744 |
+| [dsh-readprune](https://github.com/songrui111/dsh-readprune) 0.6.0 | 112/112 | **−9%** | +4% | **−22%** (−34% to −7%) |
+| default dsh | 112/112 | — | — | — |
+| [dsh-context-compression-improved](https://github.com/drscrewdriver/dsh-context-compression-improved) 0.15.9 | 112/112 | +8% | +6% | +9% (−4% to +26%) |
+| [@lightcheng/dsh-strata](https://github.com/light-cheng/dsh-strata) 0.5.1 | 110/112 (2 unverified) | +9% | +4% | +14% (−3% to +35%) |
 
-Step counts vary between runs, so the real benchmark repeats every task 3-5 times per variant.
+What this says:
+
+- **dsh-readprune is the only plugin that saved money**, and only in multi-turn sessions, where it cut cost by about a fifth by reading files by range instead of whole. The biggest win was a five-turn refactor session (−57%). No answers got worse.
+- **The two compression plugins cost a little more at these sizes.** Their main savings start when context reaches tens of percent of the 1M-token window; our sessions stay around 30-60k tokens. They add prompt and tool overhead before that point. Their confidence intervals include zero, so "no saving yet" is the safe reading, not "harmful".
+- **Single-turn tasks: no plugin helps.** Short tasks never trigger pruning or compression, and each plugin adds a few hundred tokens of instructions.
+- **Quality held.** After fixing the grader (below), every setup answered every task correctly, except two strata runs that could not be re-verified; 4 fresh strata runs of that task all passed.
+
+Notes on the numbers:
+
+- **Grader fix.** The first pass marked 5 runs wrong; all had the right answer with decoration (`4.95 EUR`, `/orders (374 ms average)`). The answer parser now tolerates units and notes; `bench/regrade.py` re-graded the 3 text-only cases, and the 2 strata cart-session runs (which also check code) are counted as unverified. Raw and re-graded results are both in `bench/results/`.
+- **Cost scale.** Summed step usage at the price table in `run.py` gives ¥7.92, but DeepSeek billed ¥5.58 (balance 21.15 → 15.57), a steady 0.70 ratio across the run. The table overstates absolute prices; relative comparisons are unaffected. No setup shows hidden spending beyond its step usage.
+- **Small sample.** 4 repeats per task; per-task step counts vary a lot (sd is about as large as the mean across tasks). Treat differences under ~10% as noise.
 
 ## Run the prototype
 

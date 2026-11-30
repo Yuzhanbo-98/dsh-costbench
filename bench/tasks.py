@@ -9,8 +9,15 @@ ANS = "End your reply with a line exactly like: ANSWER: <value>"
 
 
 def answer(final):
+    """The value after the last 'ANSWER:', tolerant of decoration models add:
+    backticks/bold, a trailing note in parentheses, or a unit such as 'EUR' or 'ms'."""
     m = re.findall(r"ANSWER:\s*(.+)", final or "")
-    return m[-1].strip().strip("`*. ") if m else None
+    if not m:
+        return None
+    a = m[-1].strip().strip("`*. ")
+    a = re.split(r"\s+\(", a)[0]                       # "/orders (374 ms average)" -> "/orders"
+    a = re.sub(r"\s*(EUR|€|ms|milliseconds)$", "", a)   # "4.95 EUR" -> "4.95"
+    return a.strip().strip("`*. ")
 
 
 def w(ws, rel, text):
