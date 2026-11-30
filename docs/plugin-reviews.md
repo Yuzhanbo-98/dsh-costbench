@@ -8,8 +8,15 @@ Checks: dependencies and install scripts; `child_process`/`eval`/`new Function`;
 | --- | --- | --- | --- | --- | --- |
 | [dsh-readprune](https://github.com/songrui111/dsh-readprune) | 0.6.0 | none / none | none | writes and prunes its own archive under `$DSH_HOME`; delete paths are confined to that folder | OK |
 | [@lightcheng/dsh-strata](https://github.com/light-cheng/dsh-strata) | 0.5.1 | none (peer: official dsh packages) / none | browser UI calls same-origin dsh API only | writes 0600 files under `$DSH_HOME/strata`; reads `STRATA_*` env vars for tuning | OK |
+| [dsh-context-compression-improved](https://github.com/drscrewdriver/dsh-context-compression-improved) | 0.15.9 | `@huggingface/tokenizers` 0.1.3, `dsh-reference-session-collector` 0.2.12 (same author, reviewed: read-only over session logs, writes its own SQLite), js-yaml, schemastery / none | UI calls same-origin routes; optional estimator LLM endpoint is off unless the user configures it | collector writes `~/.dsh-reference-session-collector` (set `DSH_REFERENCE_SESSION_COLLECTOR_DIR`) | OK |
+| [@zoria-lind/dsh-token-optimizer](https://github.com/Zoria-Lind/dsh-token-optimizer) | 3.0.0 | none / none | calls DeepSeek API with the user's key from a text-to-image module | spawns `powershell` | Skipped: declares compatibility only below dsh 0.2.2 |
+| [dsh-ops](https://github.com/T-Auto/dsh-ops) | 0.5.7 | none / none | downloads PowerShell and PortableGit release binaries | spawns `cargo`, shells | Skipped: 138 MB toolkit that downloads executables; too large to review line by line, and token saving is a small part of it |
+| [billion-context](https://github.com/ranxianglei/billion-context) | 0.1.218 | mysql2, zod / `prepare` | several provider endpoints | — | Skipped: shipped as minified bundles (one line is 1.4 MB), cannot be reviewed by reading |
+| [@shuind/dsh-codex-harness](https://github.com/shuind/dsh-codex-harness) | 0.3.5 | schemastery, yaml, zod / `prepare` | OpenAI endpoints, GitHub release check | — | Skipped for now: built around Codex/OpenAI accounts; its remote compaction needs OpenAI |
 
-Queued for review: dsh-context-compression-improved 0.15.9 (has runtime deps incl. `@huggingface/tokenizers` and another plugin), @zoria-lind/dsh-token-optimizer 3.0.0, dsh-ops 0.5.7, billion-context 0.1.218 (has a `prepare` script), @shuind/dsh-codex-harness 0.3.5 (has a `prepare` script).
+Not on npm (skipped): LoveDoLove/dsh-token-saver, Shaw529/dsh-token-saver, dsh-cache-saver.
+
+**Measurement caveat:** a plugin that calls the model on its own (e.g. to summarise history) may not show up in the step usage events. The full run therefore also records the DeepSeek account balance before and after each variant batch as a cross-check.
 
 ## First run (2026-11-30, one run each, log-counting task)
 

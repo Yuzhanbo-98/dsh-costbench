@@ -36,6 +36,18 @@ python3 prototype/run.py baseline no-pruner pruner-aggressive
 
 Paths at the top of `prototype/run.py` point to the author's environment; edit them for yours.
 
+## Run the benchmark
+
+```sh
+cd bench
+export DSH_BIN=/path/to/node_modules/.bin/dsh DEEPSEEK_API_KEY=...
+export COSTBENCH_HOMES='{"strata": "/path/to/dsh-home-with-strata"}'   # plugin variants
+python3 run.py --variants baseline,strata --repeats 4 --budget-cny 10
+python3 report.py results/run.jsonl
+```
+
+`bench/tasks.py` holds 24 tasks (read-and-answer, code edits graded by hidden tests, longer-context lookups); every check was validated against a reference solution.
+
 ## Roadmap
 
 1. Task set: 20-30 realistic tasks with automatic checks.
