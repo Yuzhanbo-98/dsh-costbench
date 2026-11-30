@@ -16,7 +16,7 @@ Checks: dependencies and install scripts; `child_process`/`eval`/`new Function`;
 
 Not on npm (skipped): LoveDoLove/dsh-token-saver, Shaw529/dsh-token-saver, dsh-cache-saver.
 
-**Measurement caveat:** a plugin that calls the model on its own (e.g. to summarise history) may not show up in the step usage events. The full run therefore also records the DeepSeek account balance before and after each variant batch as a cross-check.
+**Measurement caveat:** a plugin that calls the model on its own (e.g. to summarise history) may not show up in the step usage events. `run.py` therefore also records the DeepSeek account balance at the start and end of every run (`<out>.balance`), and a variant can be run on its own to compare its balance drop with its summed step cost.
 
 ## First run (2026-11-30, one run each, log-counting task)
 

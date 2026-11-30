@@ -8,7 +8,7 @@ or a name listed in HOMES (a separate DSH_HOME with a plugin installed).
 Results are appended as JSON lines; finished (task, variant, repeat) triples are skipped,
 so an interrupted run can be resumed.
 """
-import argparse, datetime, json, os, shutil, subprocess, tempfile, time
+import argparse, datetime, json, os, shutil, subprocess, sys, tempfile, time
 import tasks as T
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,6 +72,18 @@ def run_one(task, variant, timeout):
     return rec
 
 
+def balance_cny():
+    """Account balance from DeepSeek, used as a cross-check on summed step usage."""
+    import urllib.request
+    try:
+        req = urllib.request.Request("https://api.deepseek.com/user/balance",
+                                     headers={"Authorization": "Bearer " + os.environ.get("DEEPSEEK_API_KEY", "")})
+        d = json.load(urllib.request.urlopen(req, timeout=20))
+        return float(next(b["total_balance"] for b in d["balance_infos"] if b["currency"] == "CNY"))
+    except Exception:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--variants", required=True)
@@ -87,6 +99,8 @@ def main():
         for l in open(a.out):
             r = json.loads(l); done.add((r["task"], r["variant"], r["repeat"])); spent += r["cost_cny"]
     want = set(a.tasks.split(",")) if a.tasks else None
+    with open(a.out + ".balance", "a") as f:
+        f.write(json.dumps({"ts": int(time.time()), "event": "start", "balance_cny": balance_cny(), "spent_so_far": spent}) + "\n")
     todo = [t for t in T.TASKS if not want or t["id"] in want]
     for rep in range(a.repeats):          # repeat-major order: every variant gets each round
         for t in todo:
@@ -103,4 +117,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        a_out = next((sys.argv[i + 1] for i, x in enumerate(sys.argv) if x == "--out"), os.path.join(HERE, "results", "run.jsonl"))
+        with open(a_out + ".balance", "a") as f:
+            f.write(json.dumps({"ts": int(time.time()), "event": "end", "balance_cny": balance_cny()}) + "\n")
