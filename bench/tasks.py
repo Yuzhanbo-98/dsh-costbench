@@ -414,3 +414,98 @@ def slowest_endpoint():
                 setup=lambda ws: w(ws, "nginx.log", "\n".join(lines)),
                 prompt=f"In nginx.log, which endpoint has the highest average response time? {ANS}",
                 check=lambda ws, f: answer(f) == top)
+
+
+# ---------- D. multi-turn sessions (compression plugins act at turn ends) ----------
+# Each task is one dsh session of several turns. The last turn asks about something
+# seen early on, so a plugin that saves tokens by forgetting is caught.
+
+def _service_repo(ws, seed):
+    rnd = random.Random(seed)
+    for i in range(25):
+        lines = [f"# module {i}: order pipeline stage", "import math", ""]
+        for j in range(40):
+            lines.append(f"def step_{i}_{j}(order):\n    \"\"\"Stage {i}.{j}: {' '.join(rnd.choice(['validate','enrich','price','route','audit','store']) for _ in range(8))}.\"\"\"\n    return order")
+        w(ws, f"pipeline/stage_{i:02d}.py", "\n".join(lines) + "\n")
+
+
+@task
+def session_refactor_recall():
+    def setup(ws):
+        _service_repo(ws, 21)
+        w(ws, "pipeline/limits.py", "MAX_ITEMS = 37\nMAX_WEIGHT_KG = 23.5\n\ndef check(order):\n    return len(order['items']) <= MAX_ITEMS\n")
+    return dict(id="session_refactor_recall", setup=setup, turns=[
+        "Read every file in pipeline/ and give me a two-sentence overview of what the package does.",
+        "List the stage files that contain more than 35 functions. Just the count is fine.",
+        "Add a module-level constant STAGE_COUNT = 25 to pipeline/__init__.py (create the file).",
+        "In pipeline/limits.py, make check() also reject orders whose 'weight_kg' exceeds MAX_WEIGHT_KG.",
+        f"Without opening limits.py again: what value did MAX_ITEMS have when you first read it? {ANS}",
+    ], check=lambda ws, f: answer(f) == "37" and "weight_kg" in open(os.path.join(ws, "pipeline/limits.py")).read()
+        and "STAGE_COUNT = 25" in open(os.path.join(ws, "pipeline/__init__.py")).read())
+
+
+@task
+def session_log_investigation():
+    rnd = random.Random(22)
+    lines, first_err = [], None
+    for i in range(6000):
+        lvl = rnd.choices(["INFO", "WARN", "ERROR"], [92, 6, 2])[0]
+        code = rnd.choice(["E101", "E202", "E303"]) if lvl == "ERROR" else "-"
+        if lvl == "ERROR" and first_err is None: first_err = (i, code)
+        lines.append(f"t={i} {lvl} code={code} user=u{rnd.randint(1,500)} path=/api/v1/{rnd.choice(['cart','pay','ship'])}")
+    return dict(id="session_log_investigation", setup=lambda ws: w(ws, "logs/app.log", "\n".join(lines)), turns=[
+        "Look through logs/app.log and tell me which error code is most common.",
+        "Which API path has the most WARN lines?",
+        "Write errors.csv with columns t,code,path for every ERROR line.",
+        "How many distinct users hit an ERROR?",
+        f"From your very first look at the log: which error code appeared on the first ERROR line (lowest t)? {ANS}",
+    ], check=lambda ws, f: answer(f) == first_err[1] and os.path.exists(os.path.join(ws, "errors.csv")))
+
+
+@task
+def session_feature_build():
+    def setup(ws):
+        w(ws, "cart.py", "class Cart:\n    def __init__(self):\n        self.items = []\n\n    def add(self, sku, price, qty=1):\n        self.items.append((sku, price, qty))\n")
+        w(ws, "PRICING.md", "VAT is 21%. Orders over 100 EUR before VAT get free shipping; otherwise shipping is 4.95 EUR (no VAT on shipping).\nDiscount code SPRING10 takes 10% off before VAT.\n")
+    test = """
+        from cart import Cart
+        c = Cart(); c.add("a", 50, 1)
+        assert abs(c.total() - (50*1.21 + 4.95)) < 1e-6
+        c = Cart(); c.add("a", 60, 2)
+        assert abs(c.total() - 120*1.21) < 1e-6
+        c = Cart(); c.add("a", 60, 2); c.apply_code("SPRING10")
+        assert abs(c.total() - 108*1.21) < 1e-6
+        c = Cart(); c.add("a", 100, 1); c.apply_code("SPRING10")
+        assert abs(c.total() - (90*1.21 + 4.95)) < 1e-6
+    """
+    def check(ws, f):
+        w(ws, "_hidden_test.py", textwrap.dedent(test))
+        return run_py(ws, "_hidden_test.py") and answer(f) == "4.95"
+    return dict(id="session_feature_build", setup=setup, turns=[
+        "Read cart.py and PRICING.md. Add a subtotal() method to Cart (sum of price*qty).",
+        "Add total(): subtotal plus 21% VAT, plus shipping per PRICING.md.",
+        "Add apply_code(code) supporting SPRING10 as described in PRICING.md; the free-shipping threshold uses the discounted subtotal.",
+        "Write a quick test file test_cart.py covering these rules and run it.",
+        f"What is the shipping fee in EUR according to PRICING.md? {ANS}",
+    ], check=check)
+
+
+@task
+def session_docs_qa():
+    facts = {}
+    def setup(ws):
+        rnd = random.Random(23)
+        for i in range(12):
+            body = []
+            for j in range(30):
+                key = f"param_{i}_{j}"; val = rnd.randint(100, 999)
+                facts[key] = val
+                body.append(f"### {key}\n\n" + " ".join(rnd.choice(["Sets", "the", "limit", "for", "batch", "jobs", "and", "retries."]) for _ in range(40)) + f"\n\nDefault: {val}\n")
+            w(ws, f"docs/chapter_{i:02d}.md", "\n".join(body))
+    return dict(id="session_docs_qa", setup=setup, turns=[
+        "Read docs/chapter_00.md through docs/chapter_03.md and summarise what kinds of parameters they describe.",
+        "What is the default of param_2_17?",
+        "Now read chapter_04 through chapter_07. Which parameter in those chapters has the highest default?",
+        "Read chapter_08 through chapter_11 and tell me how many parameters have a default above 900.",
+        f"Going back to the first chapters you read: what is the default of param_1_5? {ANS}",
+    ], check=lambda ws, f: answer(f) == str(facts.get("param_1_5")))

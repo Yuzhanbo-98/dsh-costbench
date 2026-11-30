@@ -32,6 +32,22 @@ def cost(u, peak):
     return (u["input"] * p["input"] + u["cache"] * p["cache"] + u["output"] * p["output"]) / 1e6
 
 
+def versions(home):
+    """dsh and plugin versions installed in a DSH_HOME, recorded with every result."""
+    v = {}
+    try:
+        v["dsh"] = subprocess.run([DSH, "--version"], capture_output=True, text=True, timeout=60).stdout.strip()
+    except Exception:
+        pass
+    pkg = os.path.join(home, "profiles", "headless", "package.json")
+    if os.path.exists(pkg):
+        v.update(json.load(open(pkg)).get("dependencies", {}))
+    return v
+
+
+_VERS = {}
+
+
 def run_one(task, variant, timeout):
     ws = tempfile.mkdtemp(prefix=f"cb-{task['id']}-")
     task["setup"](ws)
@@ -40,26 +56,35 @@ def run_one(task, variant, timeout):
     patch = os.path.join(HERE, "variants", f"{variant}.yml")
     if os.path.exists(patch):
         cmd += ["--patch", patch]
-    cmd += ["--permission-mode", "workspace-write", "--approval-policy", "never", "--json", task["prompt"]]
+    cmd += ["--permission-mode", "workspace-write", "--approval-policy", "never", "--json", ""]
     t0 = time.time()
     u = {"input": 0, "cache": 0, "output": 0, "steps": 0}
-    final, reason, err = "", "none", ""
-    try:
-        p = subprocess.run(cmd, cwd=ws, env=env, capture_output=True, text=True, timeout=timeout)
-        out, err = p.stdout, p.stderr[-500:]
-    except subprocess.TimeoutExpired as e:
-        out, reason = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), "timeout"
-    for line in out.splitlines():
+    final, reason, err, sid = "", "none", "", None
+    prompts = task.get("turns") or [task["prompt"]]
+    base = cmd[:-1]
+    for turn, prompt in enumerate(prompts):
+        c = base + (["--session-id", sid] if sid else []) + [prompt]
         try:
-            e = json.loads(line)
-        except ValueError:
-            continue
-        if e.get("phase") == "step_end" and "usage" in e:
-            us = e["usage"]
-            u["input"] += us.get("inputTokens", 0); u["output"] += us.get("outputTokens", 0)
-            u["cache"] += us.get("cacheReadTokens", 0); u["steps"] += 1
-        if e.get("type") == "final":
-            final = e.get("text", ""); reason = (e.get("reason") or {}).get("kind", reason)
+            p = subprocess.run(c, cwd=ws, env=env, capture_output=True, text=True, timeout=timeout)
+            out, err = p.stdout, p.stderr[-500:]
+        except subprocess.TimeoutExpired as e:
+            out, reason = (e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")), "timeout"
+        for line in out.splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if e.get("type") == "session" and not sid:
+                sid = e.get("sessionId")
+            if e.get("phase") == "step_end" and "usage" in e:
+                us = e["usage"]
+                u["input"] += us.get("inputTokens", 0); u["output"] += us.get("outputTokens", 0)
+                u["cache"] += us.get("cacheReadTokens", 0); u["steps"] += 1
+            if e.get("type") == "final":
+                final = e.get("text", ""); reason = (e.get("reason") or {}).get("kind", reason)
+        if reason == "timeout" or not sid:
+            break
+    u["turns"] = turn + 1
     try:
         ok = bool(task["check"](ws, final))
     except Exception:
@@ -67,7 +92,8 @@ def run_one(task, variant, timeout):
     peak = is_peak(t0)
     rec = dict(task=task["id"], variant=variant, ok=ok, reason=reason, secs=round(time.time() - t0, 1),
                peak=peak, cost_cny=round(cost(u, peak), 5), cost_cny_valley=round(cost(u, False), 5),
-               final=final[-200:], stderr=err if not ok else "", ts=int(t0), **u)
+               final=final[-200:], stderr=err if not ok else "", ts=int(t0),
+               versions=_VERS.setdefault(variant, versions(env["DSH_HOME"])), **u)
     shutil.rmtree(ws, ignore_errors=True)
     return rec
 

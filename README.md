@@ -48,6 +48,19 @@ python3 report.py results/run.jsonl
 
 `bench/tasks.py` holds 24 tasks (read-and-answer, code edits graded by hidden tests, longer-context lookups); every check was validated against a reference solution.
 
+## Method and limits
+
+- **Setups tested as shipped.** Each plugin runs with its default settings, because that is what most users get.
+- **Single-turn and multi-turn tasks.** 24 single-turn tasks plus 4 five-turn sessions. Compression plugins act at turn ends, so only the sessions exercise them; each session ends with a question about something seen in the first turn, to catch savings that come from forgetting.
+- **Repeats.** The same task can take 4 or 6 steps on different runs, so every task runs several times per setup and results are reported as mean and spread.
+- **Fair ordering.** Runs are interleaved (round 1 of every task and setup, then round 2, ...), so DeepSeek's prefix cache and time-of-day affect all setups alike.
+- **Hidden plugin calls.** A plugin that calls the model itself may not show up in step usage; the account balance is logged at the start and end of each run as a cross-check.
+- **Not covered yet.** Only `deepseek-flash`; context windows far below the 1M-token limit, so thresholds set as a share of the window (e.g. Strata's 50 % auto-fold) never fire; Chinese public holidays are ignored in peak/off-peak pricing.
+
+## Reproduce the environment
+
+`scripts/setup.sh` installs Node 24, dsh 0.2.2-rc.5 and one isolated `DSH_HOME` per plugin, each from the exact tarball that was reviewed (checked by sha256), and prints the env vars `bench/run.py` needs.
+
 ## Roadmap
 
 1. Task set: 20-30 realistic tasks with automatic checks.
