@@ -1,0 +1,29 @@
+[
+ {
+  "variant": "baseline",
+  "secs": 10,
+  "final": "errors=63 timeouts=25",
+  "inp": 3220,
+  "out": 397,
+  "cr": 28288,
+  "steps": 4
+ },
+ {
+  "variant": "no-pruner",
+  "secs": 11,
+  "final": "errors=63 timeouts=25",
+  "inp": 1666,
+  "out": 592,
+  "cr": 37248,
+  "steps": 6
+ },
+ {
+  "variant": "pruner-aggressive",
+  "secs": 12,
+  "final": "errors=63 timeouts=25",
+  "inp": 1490,
+  "out": 630,
+  "cr": 31744,
+  "steps": 5
+ }
+]

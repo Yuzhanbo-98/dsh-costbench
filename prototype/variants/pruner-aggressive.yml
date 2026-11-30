@@ -1,0 +1,5 @@
+- id: tool-result-pruner
+  config:
+    thresholdChars: 2048
+    headChars: 1024
+    tailChars: 512
