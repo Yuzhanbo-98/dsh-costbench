@@ -1,0 +1,106 @@
+"""Run the task suite under several dsh setups and record usage, cost and success.
+
+Usage:
+  python3 run.py --variants baseline,strata --repeats 4 [--tasks log_errors,...] [--out results/run.jsonl]
+
+A variant is either a patch file variants/<name>.yml (applied to the shared DSH_HOME),
+or a name listed in HOMES (a separate DSH_HOME with a plugin installed).
+Results are appended as JSON lines; finished (task, variant, repeat) triples are skipped,
+so an interrupted run can be resumed.
+"""
+import argparse, datetime, json, os, shutil, subprocess, tempfile, time
+import tasks as T
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DSH = os.environ.get("DSH_BIN", "dsh")
+DEFAULT_HOME = os.environ.get("DSH_HOME", os.path.expanduser("~/.dsh"))
+HOMES = json.loads(os.environ.get("COSTBENCH_HOMES", "{}"))  # {"strata": "/path/to/dsh-home"}
+
+# CNY per million tokens, deepseek-flash (V4.1 Flash). Source: community billing plugins
+# mirroring DeepSeek's price page; off-peak = half price. Verify before publishing.
+PRICE = {"peak": {"input": 3.0, "cache": 0.1, "output": 9.0},
+         "valley": {"input": 1.5, "cache": 0.05, "output": 4.5}}
+
+
+def is_peak(ts):
+    bj = datetime.datetime.fromtimestamp(ts, datetime.timezone(datetime.timedelta(hours=8)))
+    return bj.weekday() < 5 and (9 <= bj.hour < 12 or 14 <= bj.hour < 18)  # holidays ignored
+
+
+def cost(u, peak):
+    p = PRICE["peak" if peak else "valley"]
+    return (u["input"] * p["input"] + u["cache"] * p["cache"] + u["output"] * p["output"]) / 1e6
+
+
+def run_one(task, variant, timeout):
+    ws = tempfile.mkdtemp(prefix=f"cb-{task['id']}-")
+    task["setup"](ws)
+    env = dict(os.environ, DSH_HOME=HOMES.get(variant, DEFAULT_HOME))
+    cmd = [DSH, "--profile", "headless"]
+    patch = os.path.join(HERE, "variants", f"{variant}.yml")
+    if os.path.exists(patch):
+        cmd += ["--patch", patch]
+    cmd += ["--permission-mode", "workspace-write", "--approval-policy", "never", "--json", task["prompt"]]
+    t0 = time.time()
+    u = {"input": 0, "cache": 0, "output": 0, "steps": 0}
+    final, reason, err = "", "none", ""
+    try:
+        p = subprocess.run(cmd, cwd=ws, env=env, capture_output=True, text=True, timeout=timeout)
+        out, err = p.stdout, p.stderr[-500:]
+    except subprocess.TimeoutExpired as e:
+        out, reason = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), "timeout"
+    for line in out.splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("phase") == "step_end" and "usage" in e:
+            us = e["usage"]
+            u["input"] += us.get("inputTokens", 0); u["output"] += us.get("outputTokens", 0)
+            u["cache"] += us.get("cacheReadTokens", 0); u["steps"] += 1
+        if e.get("type") == "final":
+            final = e.get("text", ""); reason = (e.get("reason") or {}).get("kind", reason)
+    try:
+        ok = bool(task["check"](ws, final))
+    except Exception:
+        ok = False
+    peak = is_peak(t0)
+    rec = dict(task=task["id"], variant=variant, ok=ok, reason=reason, secs=round(time.time() - t0, 1),
+               peak=peak, cost_cny=round(cost(u, peak), 5), cost_cny_valley=round(cost(u, False), 5),
+               final=final[-200:], stderr=err if not ok else "", ts=int(t0), **u)
+    shutil.rmtree(ws, ignore_errors=True)
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variants", required=True)
+    ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--tasks", default="")
+    ap.add_argument("--out", default=os.path.join(HERE, "results", "run.jsonl"))
+    ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--budget-cny", type=float, default=0, help="stop once this much has been spent")
+    a = ap.parse_args()
+    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    done, spent = set(), 0.0
+    if os.path.exists(a.out):
+        for l in open(a.out):
+            r = json.loads(l); done.add((r["task"], r["variant"], r["repeat"])); spent += r["cost_cny"]
+    want = set(a.tasks.split(",")) if a.tasks else None
+    todo = [t for t in T.TASKS if not want or t["id"] in want]
+    for rep in range(a.repeats):          # repeat-major order: every variant gets each round
+        for t in todo:
+            for v in a.variants.split(","):
+                if (t["id"], v, rep) in done:
+                    continue
+                if a.budget_cny and spent >= a.budget_cny:
+                    print(f"budget reached: {spent:.3f} CNY"); return
+                r = run_one(t, v, a.timeout); r["repeat"] = rep
+                spent += r["cost_cny"]
+                with open(a.out, "a") as f:
+                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+                print(f"[{rep}] {t['id']:24} {v:18} ok={r['ok']!s:5} steps={r['steps']:2} in={r['input']:6} cache={r['cache']:7} out={r['output']:5} ¥{r['cost_cny']:.4f} total ¥{spent:.3f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
