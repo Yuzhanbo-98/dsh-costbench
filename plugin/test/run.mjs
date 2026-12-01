@@ -1,6 +1,6 @@
 // Local checks without a running dsh host: render, advice, apply paths, and plugin wiring.
 import assert from 'node:assert/strict'
-import { apply, apply_, installedPackages, loadBoard, pickLanguage, renderBoard, renderCheck, winner } from '../index.js'
+import { apply, apply_, installedPackages, loadBoard, pickLanguage, renderBoard, renderCheck, systemLocale, winner } from '../index.js'
 
 const board = loadBoard()
 const w = winner(board)
@@ -18,6 +18,13 @@ for (const lang of ['en', 'zh']) {
 assert.equal(pickLanguage({}, { LANG: 'zh_CN.UTF-8' }), 'zh')
 assert.equal(pickLanguage({}, { LANG: 'en_GB.UTF-8' }), 'en')
 assert.equal(pickLanguage({ language: 'zh' }, {}), 'zh')
+// No LANG (Windows desktop): follow the system locale.
+assert.equal(pickLanguage({}, {}, 'zh-CN'), 'zh')
+assert.equal(pickLanguage({}, {}, 'en-GB'), 'en')
+assert.equal(pickLanguage({}, {}, ''), 'en')
+assert.equal(pickLanguage({}, { LANG: 'en_GB.UTF-8' }, 'zh-CN'), 'en', 'LANG wins over the system locale')
+assert.equal(pickLanguage({ language: 'en' }, {}, 'zh-CN'), 'en', 'config wins over everything')
+assert.equal(typeof systemLocale(), 'string')
 
 // A fake plugin manager standing in for dsh's.
 const fakeManager = (names, outcome = 'applied') => ({
