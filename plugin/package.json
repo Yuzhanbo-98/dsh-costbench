@@ -1,6 +1,6 @@
 {
   "name": "dsh-costbench",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Which token-saving DeepSeek Harness plugins actually save money? Shows a measured leaderboard (real runs, fixed tasks, 95% intervals) inside dsh, checks your profile, and installs the cheapest setup with one command.",
   "type": "module",
   "license": "MIT",
