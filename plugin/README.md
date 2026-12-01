@@ -34,6 +34,8 @@ The compression plugins are built for much longer contexts than these sessions r
 dsh plugin --profile <your-profile> add dsh-costbench
 ```
 
+The desktop app's profile cannot be changed from the CLI: there, open Plugins → Add plugin and enter `dsh-costbench`. Run `/costbench` inside a conversation; the empty new-chat page shows no command output.
+
 ## Options
 
 In your profile's `cordis.patch.yml`:
@@ -41,7 +43,7 @@ In your profile's `cordis.patch.yml`:
 ```yaml
 - id: costbench
   config:
-    language: zh        # zh or en; default follows LANG
+    language: zh        # zh or en; default follows LANG, or the system language when LANG is unset
     exposeTool: true    # also give the agent a costbench_leaderboard tool (off by default: every tool schema is sent with every request)
 ```
 
