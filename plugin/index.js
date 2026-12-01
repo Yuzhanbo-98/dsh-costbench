@@ -84,9 +84,19 @@ const T = {
   },
 }
 
-export function pickLanguage(config = {}, env = process.env) {
+/** The system locale as Intl reports it. Windows sets no LANG, so this is what follows a Chinese Windows. */
+export function systemLocale() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().locale || ''
+  } catch {
+    return ''
+  }
+}
+
+/** config.language, then LANG and friends, then the system locale. */
+export function pickLanguage(config = {}, env = process.env, fallback = systemLocale()) {
   if (config.language === 'zh' || config.language === 'en') return config.language
-  const loc = String(env.DSH_LANGUAGE || env.LC_ALL || env.LC_MESSAGES || env.LANG || '')
+  const loc = String(env.DSH_LANGUAGE || env.LC_ALL || env.LC_MESSAGES || env.LANG || fallback || '')
   return /^zh/i.test(loc) ? 'zh' : 'en'
 }
 
