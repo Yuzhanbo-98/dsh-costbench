@@ -34,6 +34,8 @@
 dsh plugin --profile <你的配置名> add dsh-costbench
 ```
 
+桌面版的配置不能用命令行改：请在“插件 → 添加插件”里填 `dsh-costbench`。装好后在已有的对话里输入 `/costbench`，新会话的空白页里不显示命令结果。
+
 ## 选项
 
 写在配置的 `cordis.patch.yml` 里：
@@ -41,7 +43,7 @@ dsh plugin --profile <你的配置名> add dsh-costbench
 ```yaml
 - id: costbench
   config:
-    language: zh        # zh 或 en，默认跟随 LANG
+    language: zh        # zh 或 en，默认跟随 LANG，没有 LANG 时跟随系统语言
     exposeTool: true    # 额外给模型一个 costbench_leaderboard 工具（默认关闭：每个工具的定义都会随每次请求发送）
 ```
 
