@@ -1,3 +1,5 @@
+[English](https://github.com/Yuzhanbo-98/dsh-costbench/blob/main/plugin/README.md) | **中文**
+
 # dsh-costbench（省钱实测台）
 
 哪些省 token 的 DeepSeek Harness 插件真的省钱？这个插件在 dsh 里直接给出实测答案，并且能一键装上最省钱的那个。

@@ -1,3 +1,5 @@
+**English** | [中文](https://github.com/Yuzhanbo-98/dsh-costbench/blob/main/plugin/README.zh.md)
+
 # dsh-costbench
 
 Which token-saving DeepSeek Harness plugins actually save money? This plugin shows the answer inside dsh, measured on real runs, and installs the winner for you.
