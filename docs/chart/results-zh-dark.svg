@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 338" width="880" height="338" role="img" aria-labelledby="t d">
+<title id="t">每个任务的花费，对比默认 dsh</title>
+<desc id="d">dsh-readprune: 全部 28 个任务 −9% (−17%~0%), 24 个单轮任务 +4% (−6%~+16%), 4 个五轮对话 −22% (−34%~−7%); dsh-context-compression-improved: 全部 28 个任务 +8% (−2%~+18%), 24 个单轮任务 +6% (−5%~+18%), 4 个五轮对话 +9% (−4%~+26%); @lightcheng/dsh-strata: 全部 28 个任务 +9% (−1%~+20%), 24 个单轮任务 +4% (−4%~+14%), 4 个五轮对话 +14% (−3%~+34%)</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}.i{fill:#efefef}.s{fill:#9c9c9c}.b{font-weight:600}.c{text-anchor:middle}.k{font-size:11.5px;font-variant-numeric:tabular-nums}.g{stroke:#30363d;stroke-width:1;fill:none}.z{stroke:#7d8590;stroke-width:1.5}.w{stroke-width:2;stroke-linecap:round;fill:none}</style>
+<rect width="880" height="338" fill="#0d1117"/>
+<text x="0" y="24" font-size="18" class="i b">每个任务的花费，对比默认 dsh</text>
+<text x="0" y="46" font-size="13" class="s">448 次运行 · deepseek-flash · dsh 0.2.2-rc.5 · 2026-11-30</text>
+<circle cx="6" cy="71" r="5" fill="#338ced"/><text x="17" y="75.5" font-size="13" class="i">比默认便宜</text>
+<circle cx="110" cy="71" r="5" fill="#8a8a8a"/><text x="121" y="75.5" font-size="13" class="i">在正常波动范围内</text>
+<circle cx="253" cy="71" r="5" fill="#eb6263"/><text x="264" y="75.5" font-size="13" class="i">比默认贵</text>
+<text x="338" y="75.5" font-size="12.5" class="s">点 = 平均变化 · 线 = 95% 区间</text>
+<text x="0" y="140" font-size="13.5" class="i b">dsh-readprune</text><text x="0" y="157" font-size="12" class="s">0.6.0 · 答对 112/112</text>
+<text x="0" y="188" font-size="13.5" class="i b">dsh-context-compression-improved</text><text x="0" y="205" font-size="12" class="s">0.15.9 · 答对 112/112</text>
+<text x="0" y="236" font-size="13.5" class="i b">@lightcheng/dsh-strata</text><text x="0" y="253" font-size="12" class="s">0.5.1 · 答对 110/112</text>
+<path class="g" d="M0 166H866M0 214H866"/>
+<text x="356.7" y="106" font-size="13" class="i b c">全部 28 个任务</text>
+<path class="g" d="M262 118V262M309.3 118V262M404 118V262M451.3 118V262"/>
+<path class="z" d="M356.7 116V262"/>
+<text x="309.3" y="280" class="s c k">−20%</text>
+<text x="356.7" y="280" class="s c k">0</text>
+<text x="404" y="280" class="s c k">+20%</text>
+<text x="356.7" y="296" font-size="11.5" class="s c">默认 dsh</text>
+<path class="w" stroke="#8a8a8a" d="M316 142H357.4M316 138V146M357.4 138V146"/><circle cx="335.6" cy="142" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<path class="w" stroke="#8a8a8a" d="M353.1 190H398.3M353.1 186V194M398.3 186V194"/><circle cx="374.4" cy="190" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<path class="w" stroke="#8a8a8a" d="M355.2 238H404.7M355.2 234V242M404.7 234V242"/><circle cx="378.4" cy="238" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<text x="564" y="106" font-size="13" class="i b c">24 个单轮任务</text>
+<path class="g" d="M469.3 118V262M516.7 118V262M611.3 118V262M658.7 118V262"/>
+<path class="z" d="M564 116V262"/>
+<text x="516.7" y="280" class="s c k">−20%</text>
+<text x="564" y="280" class="s c k">0</text>
+<text x="611.3" y="280" class="s c k">+20%</text>
+<text x="564" y="296" font-size="11.5" class="s c">默认 dsh</text>
+<path class="w" stroke="#8a8a8a" d="M550.3 142H601.2M550.3 138V146M601.2 138V146"/><circle cx="574.2" cy="142" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<path class="w" stroke="#8a8a8a" d="M551.5 190H606.6M551.5 186V194M606.6 186V194"/><circle cx="577.5" cy="190" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<path class="w" stroke="#8a8a8a" d="M554.3 238H596.9M554.3 234V242M596.9 234V242"/><circle cx="574.4" cy="238" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<text x="771.3" y="106" font-size="13" class="i b c">4 个五轮对话</text>
+<path class="g" d="M676.7 118V262M724 118V262M818.7 118V262M866 118V262"/>
+<path class="z" d="M771.3 116V262"/>
+<text x="724" y="280" class="s c k">−20%</text>
+<text x="771.3" y="280" class="s c k">0</text>
+<text x="818.7" y="280" class="s c k">+20%</text>
+<text x="771.3" y="296" font-size="11.5" class="s c">默认 dsh</text>
+<path class="w" stroke="#338ced" d="M692.1 142H754.5M692.1 138V146M754.5 138V146"/><circle cx="720.2" cy="142" r="5.5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="720.2" y="132" font-size="12" class="i b c">−22%</text>
+<path class="w" stroke="#8a8a8a" d="M761.4 190H832.6M761.4 186V194M832.6 186V194"/><circle cx="793.6" cy="190" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<path class="w" stroke="#8a8a8a" d="M763.5 238H852.7M763.5 234V242M852.7 234V242"/><circle cx="804" cy="238" r="5.5" fill="#8a8a8a" stroke="#0d1117" stroke-width="2"/>
+<text x="0" y="328" font-size="12" class="s">0 的左边 = 比默认 dsh 便宜。区间由每个任务的 4 次重复运行自助抽样得出。</text>
+</svg>
